@@ -11,6 +11,7 @@ export default function SubmitScreen({ route, navigation }) {
   const [squareText, setSquareText] = useState('');
   const [squares, setSquares] = useState([]);
   const [canStart, setCanStart] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -41,9 +42,12 @@ export default function SubmitScreen({ route, navigation }) {
 
   const handleSubmit = async () => {
     const text = squareText.trim();
-    if (!text) return;
+    if (!text || isSubmitting) return;
 
+    setIsSubmitting(true);
     const response = await socketService.emit('submit_square', { code, text });
+    setIsSubmitting(false);
+
     if (response.success) {
       setSquareText('');
       inputRef.current?.focus();
@@ -102,8 +106,9 @@ export default function SubmitScreen({ route, navigation }) {
             returnKeyType="send"
           />
           <TouchableOpacity
-            style={[commonStyles.button, { width: 60, marginBottom: 0, paddingHorizontal: 0 }]}
+            style={[commonStyles.button, { width: 60, marginBottom: 0, paddingHorizontal: 0 }, isSubmitting && { opacity: 0.6 }]}
             onPress={handleSubmit}
+            disabled={isSubmitting}
           >
             <Text style={commonStyles.buttonText}>+</Text>
           </TouchableOpacity>

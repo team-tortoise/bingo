@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Dimensions, Alert, ScrollView,
+  View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, useWindowDimensions,
 } from 'react-native';
 import { colors } from '../styles/theme';
 import socketService from '../services/socket';
@@ -19,7 +19,7 @@ export default function GameScreen({ route, navigation }) {
   const [winLine, setWinLine] = useState(null);
   const [gameOver, setGameOver] = useState(false);
 
-  const screenWidth = Dimensions.get('window').width;
+  const { width: screenWidth } = useWindowDimensions();
   const cellSize = (screenWidth - SCREEN_PADDING * 2 - (gridSize - 1) * 4) / gridSize;
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function GameScreen({ route, navigation }) {
       socketService.off('bingo_declared', onBingoDeclared);
       socketService.off('game_started', onGameStarted);
     };
-  }, [playerId, gridSize, navigation]);
+  }, [playerId, gridSize, goToLeaderboard]);
 
   const goToLeaderboard = useCallback((leaderboard) => {
     navigation.navigate('Leaderboard', {

@@ -6,6 +6,8 @@ class GameManager {
     this.sessions = new Map();
     // socketId -> Set of codes
     this.playerSessions = new Map();
+    // Periodically remove sessions older than 24 hours
+    setInterval(() => this._cleanupSessions(), 60 * 60 * 1000);
   }
 
   _generateCode() {
@@ -172,6 +174,9 @@ class GameManager {
     if (!player) return { success: false, error: 'Not in session' };
     if (index < 0 || index >= player.marked.length) return { success: false, error: 'Invalid square' };
 
+    const center = Math.floor((session.gridSize * session.gridSize) / 2);
+    if (index === center) return { success: false, error: 'Cannot mark the FREE space' };
+
     // Toggle the mark
     player.marked[index] = !player.marked[index];
 
@@ -316,6 +321,23 @@ class GameManager {
       this.playerSessions.set(playerId, new Set());
     }
     this.playerSessions.get(playerId).add(code);
+  }
+
+  _cleanupSessions() {
+    const TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+    const now = Date.now();
+    for (const [code, session] of this.sessions) {
+      if (now - session.createdAt > TTL_MS) {
+        for (const playerId of Object.keys(session.players)) {
+          const codes = this.playerSessions.get(playerId);
+          if (codes) {
+            codes.delete(code);
+            if (codes.size === 0) this.playerSessions.delete(playerId);
+          }
+        }
+        this.sessions.delete(code);
+      }
+    }
   }
 }
 

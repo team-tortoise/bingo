@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { commonStyles, colors } from '../styles/theme';
 import socketService from '../services/socket';
 
 export default function HomeScreen({ navigation }) {
   const [playerName, setPlayerName] = useState('');
   const [joinCode, setJoinCode] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleCreate = async () => {
     const name = playerName.trim();
@@ -14,11 +15,13 @@ export default function HomeScreen({ navigation }) {
       return;
     }
 
+    setIsLoading(true);
     socketService.connect();
     const response = await socketService.emit('create_session', {
       playerName: name,
       gridSize: 5,
     });
+    setIsLoading(false);
 
     if (response.success) {
       navigation.navigate('Lobby', {
@@ -45,11 +48,13 @@ export default function HomeScreen({ navigation }) {
       return;
     }
 
+    setIsLoading(true);
     socketService.connect();
     const response = await socketService.emit('join_session', {
       code,
       playerName: name,
     });
+    setIsLoading(false);
 
     if (response.success) {
       navigation.navigate('Lobby', {
@@ -83,8 +88,8 @@ export default function HomeScreen({ navigation }) {
             autoCapitalize="words"
           />
 
-          <TouchableOpacity style={commonStyles.button} onPress={handleCreate}>
-            <Text style={commonStyles.buttonText}>Create New Game</Text>
+          <TouchableOpacity style={[commonStyles.button, isLoading && { opacity: 0.6 }]} onPress={handleCreate} disabled={isLoading}>
+            {isLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={commonStyles.buttonText}>Create New Game</Text>}
           </TouchableOpacity>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 16 }}>
@@ -103,8 +108,8 @@ export default function HomeScreen({ navigation }) {
             autoCapitalize="characters"
           />
 
-          <TouchableOpacity style={commonStyles.buttonSecondary} onPress={handleJoin}>
-            <Text style={commonStyles.buttonTextSecondary}>Join Game</Text>
+          <TouchableOpacity style={[commonStyles.buttonSecondary, isLoading && { opacity: 0.6 }]} onPress={handleJoin} disabled={isLoading}>
+            {isLoading ? <ActivityIndicator color={colors.primary} /> : <Text style={commonStyles.buttonTextSecondary}>Join Game</Text>}
           </TouchableOpacity>
         </View>
       </View>

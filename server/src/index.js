@@ -5,12 +5,12 @@ const cors = require('cors');
 const { GameManager } = require('./gameManager');
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 app.use(express.json());
 
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: '*', methods: ['GET', 'POST'] },
+  cors: { origin: process.env.CORS_ORIGIN || '*', methods: ['GET', 'POST'] },
 });
 
 const gameManager = new GameManager();

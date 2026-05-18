@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { commonStyles, colors } from '../styles/theme';
 import socketService from '../services/socket';
 
 export default function LeaderboardScreen({ route, navigation }) {
   const { code, playerId, isHost, leaderboard } = route.params;
+
+  useEffect(() => {
+    const onGameStarted = () => {
+      navigation.navigate('Game');
+    };
+    socketService.on('game_started', onGameStarted);
+    return () => socketService.off('game_started', onGameStarted);
+  }, [navigation]);
 
   const handleNewRound = async () => {
     const res = await socketService.emit('new_round', { code });
